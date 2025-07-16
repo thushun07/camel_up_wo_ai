@@ -13,24 +13,43 @@ class Board:
         self.STYLES = STYLES #the different styles of camels which is a dictionary
 
         self.track = [] #list of sixteen lists
-        self.pyramid = Pyramid(STYLES) #what the frick is this
-        self.ticket_tents = {} #dictionary
-        self.dice_tents = [] #list/tuple
+        for tile in range(0, 16):
+            self.track.append([])
 
+        self.pyramid = Pyramid(STYLES) #what the frick is this
+        self.place_camels()
+        self.reset_leg()
+        self.ticket_tents = {}
+
+        for color in self.STYLES:
+            self.ticket_tents[color] = [5, 3, 2, 2]
+
+         #dictionary
+        self.dice_tents = []
 
     def place_camels(self): #camels are the color
         '''Places stacked camels in a random order on the first position of the track.
         '''
         #places the camels in whatever order, picks a random color and puts that camel down First
         #randomly chooses a random colored camel and puts that down first
+        # order = []
+        # self.track[0] = [] # ['r', 'b', 'g', 'p', 'y'] yellow would be on top
 
-        self.track[0] = [] # ['r', 'b', 'g', 'p', 'y'] yellow would be on top
+        # for i in range(5):
+        #     color, val = self.pyramid.shake()
+        #     order.append(color)
+    
+        # self.track[0] += order
 
-        for i in range(5):
+        self.track[0] = []  # Start with an empty tile
+        colors_added = []
+
+        while len(colors_added) < 5:
             color, val = self.pyramid.shake()
-            self.track[0].append(color)
 
-        return self.track
+            if color != "" and color not in colors_added:
+                self.track[0].append(color)
+                colors_added.append(color)
 
     def move_camel(self, die: tuple[str, int]):
         '''Moves the camel of the given color forward by the given number of spaces.
@@ -46,31 +65,26 @@ class Board:
 
         '''
         #shake the dice and get the integer and value
-        camel_col = die[0] #takes on the camel color
-        steps = die[1] #tells us how many steps the camel needs to move
+        color = die[0]
+        steps = die[1] #tells us how many steps the camel needs to move and what color
+        new_pos = 0
 
         for i in range(0, len(self.track)):
             tile = self.track[i]
-            if camel_col in tile: #while iterating through the different tracks, if there's a camel of that color on that track
-                index = tile.index(camel_col) #find the index where the camel is
+            if color in tile: #while iterating through the different tracks, if there's a camel of that color on that track
+                index = tile.index(color) #find the index where the camel is
                 camel_stack = tile[index:] #camel_stack takes on the entire stack of camels starting from that index??
                 self.track[i] = tile[:index]
+                current_tile = i
+                break
 
-                new_pos = i + steps
-                self.track[new_pos].extend(camel_stack)
+        new_pos = i + steps
 
-                print(self.track)
+        if new_pos >= self.TRACK_LENGTH:
+            new_pos = (self.TRACK_LENGTH - 1)
 
-                # for i in range(0,len(self.track[i])):
-                #     if tile[i] == camel_col:
-            if new_pos >= len(self.track):
-                new_pos = len(self.track) - 1
-
-        return self.track
-
-        # if die[1]:
-        #if more than one camel is on a tile5
-            #move the camels on top too
+        for value in camel_stack:
+            self.track[new_pos].append(value)
 
     def roll_die(self):
         '''Shakes the pyramid and places the rolled die on the next dice tent
@@ -81,22 +95,15 @@ class Board:
         '''
 
         #place that on the next dice tent which is also a list of lists
-
         #want to append to the list
 
-        color, val = self.pyramid.shake()  #shakes the pyramid which returns the color and the int value
+        current_die = self.pyramid.shake()  #shakes the pyramid which returns the color and the int value
 
+        if current_die != ("", 0): #accounts for empty pyramid
+            self.dice_tents.append(current_die)
+            return current_die
 
-        if color == "" and val == 0: #accounts for empty pyramid
-            return ("", 0)
-
-        for tent in self.dice_tents:
-            if tent == []:  # empty tent found
-                tent.append((color, val))
-                break
-
-        return (color, val)
-
+        return ("", 0)
 
     def take_ticket(self, color:str):
         '''Reomves the top ticket available from the ticket tent of the given color.
@@ -107,7 +114,22 @@ class Board:
             Returns:
                 tuple[str, int] - A tuple representation of the ticket
         '''
-        pass
+        #ticket tent is a dictionary of values
+
+        #ticket_tents which is a dictionary sequenced
+
+        # for color in self.STYLES():
+        #     self.ticket_tents[color] = [5, 3, 2, 2]
+
+        if len(self.ticket_tents[color]) > 0:
+            value = self.ticket_tents[color] #holding my list at a certain color
+            ticket_removed = value[0]
+            value.remove(ticket_removed)
+
+            return color, ticket_removed
+
+        else:
+            return color, 0
 
     def is_leg_finished(self):
         ''' A leg is finished when all dice have been rolled. This is determined by checking dice tents
@@ -115,13 +137,10 @@ class Board:
 
             Returns:
                 bool - True if all dice have been rolled, False otherwise
-
-
         '''
-        for tent in self.dice_tents:
-            if tent == []:
-                return False
-        return True
+        if len(self.dice_tents) == 5:
+            return True
+        return False
 
     def get_rankings(self):
         '''Returns the first and second place camels as a tuple of strings.
@@ -129,7 +148,32 @@ class Board:
             Return
                 tuple[str, str] - A tuple containing the first and second place camels
         '''
-        pass
+        #how to get the location of the camel
+        #naviage through the tracks
+        #if i have two counts
+
+        count = 0
+        rank_tuple = []
+
+        # for i in range(15, -1, -1):
+        #     for j in range(len(self.track[i])-1, -1, -1):
+        #         if self.track[i]:
+        #             rank_tuple.append(self.track[i])
+        #             count+=1
+        #
+        # if count == 2:
+        #     return rank_tuple
+
+        for i in range(len(self.track) - 1, -1, -1):  # From end to start
+            tile = self.track[i]
+
+            for camel in reversed(tile):  # top camels first
+                rank_tuple.append(camel)
+                if len(rank_tuple) == 2:
+                    return tuple(rank_tuple)
+
+        return ("", "")  # fallback
+
 
     def reset_leg(self):
         '''Resets the board for a new leg of the game.
@@ -138,8 +182,12 @@ class Board:
             - Empties the dice tents
             - Does not move camels
         '''
+        self.pyramid.reset_leg() #what the frick is this
+        self.ticket_tents = {}
+        self.dice_tents = []
 
-        pass
+        for color in self.STYLES:
+            self.ticket_tents[color] = [5, 3, 2, 2]
 
     def __str__(self):
         board_string = ""
@@ -193,8 +241,8 @@ if __name__ == "__main__":
         board.move_camel(rolled_die)
         print(f"{rolled_die} was shaken from the pyramid")
     print(board.pyramid)
-    # ticket = board.take_ticket(rolled_die[0])
-    # print(f"Player took a {rolled_die[0]} ticket: {ticket}")
+    ticket = board.take_ticket(rolled_die[0])
+    print(f"Player took a {rolled_die[0]} ticket: {ticket}")
     print(board)
 
     first, second = board.get_rankings()

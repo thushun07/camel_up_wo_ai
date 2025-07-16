@@ -2,8 +2,8 @@ from colorama import Fore, Back, Style, init
 
 class Player:
     def __init__(self, name:str, camel_styles: dict[str, str]):
-        self.money = 0 
-        self.bets = [] 
+        self.money = 3
+        self.bets = []
         self.name = name
         self.STYLES = camel_styles
 
@@ -12,26 +12,26 @@ class Player:
         Args:
             amount (int): the amount to update the player's money by
         """
-        pass
+        self.money += amount
 
     def add_bet(self, ticket:tuple[str, int]):
         """Add a betting ticket to the player's bets
         Args:
             ticket (tuple): a tuple of the form (camel_color:str, value:int)
         """
-        pass        
-    
+        self.bets.append(ticket) #tickets = list of tuples
+
     def reset_leg(self):
         """Reset the player's bets at the end of a leg"""
-        pass
-    
+        self.bets = []
+
     def __str__(self):
         player_string=f"{self.name} has {self.money} coins."
         if len(self.bets)>0:
             bets_string = " ".join([self.STYLES[bet[0]]+str(bet[1])+Style.RESET_ALL for bet in self.bets])
-            player_string += f" Betting Tickets: {bets_string}"    
+            player_string += f" Betting Tickets: {bets_string}"
         return player_string
-    
+
 if __name__ == "__main__":
     STYLES= {
             "r": Back.RED+Style.BRIGHT,

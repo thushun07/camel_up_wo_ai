@@ -17,6 +17,8 @@ except ModuleNotFoundError:
     print("AI.py is not found.")
     pass
 
+#do not change anything above this line
+
 class CamelUp:
     def __init__(self, camel_styles:dict[str, str], player_list:list[Player]):
         self.STYLES = camel_styles
@@ -25,12 +27,12 @@ class CamelUp:
         pass
 
     def get_player_move(self, player:Player):
-        print(f"{player.name}-", end =" ")     
+        print(f"{player.name}-", end =" ")
         choice = "not_an_option"
         while choice.lower() not in ["b", "r", "a"]:
             choice = input("(B)et or (R)oll or (A)dvice? ").lower()
         return choice
-    
+
     def get_player_bet(self):
         available_tickets="Available bets: "
         for color in self.board.ticket_tents:
@@ -41,13 +43,13 @@ class CamelUp:
             else:
                 available_tickets += f"({color})"+self.STYLES[color]+"X"+Style.RESET_ALL+" "
         print(available_tickets)
-        
+
         ticket_color = "not_an_option"
         while ticket_color.lower() not in self.STYLES.keys() or len(self.board.ticket_tents[ticket_color])<=0:
             ticket_color = input("Which betting ticket would you like to take?\n").lower()
 
         return ticket_color.lower()
-    
+
     def play_leg(self):
         curr_player = 0
         while not self.board.is_leg_finished():
@@ -63,7 +65,7 @@ class CamelUp:
                     case "a":
                         print("AI is not implemented yet!")
                         print(self.ai)
-                       
+
             print(self)
             curr_player = (curr_player + 1) % 2
 
@@ -75,7 +77,23 @@ class CamelUp:
         Returns:
             tuple: a tuple of the form (first:str, second:str)
         """
-        pass
+        first, second = self.board.get_rankings()  # get the top two camels
+
+        for player in self.players:
+
+            new_ticket_list = []
+            for ticket in player.self.bets:
+                color = ticket["color"]
+                value = ticket["value"]
+
+                if color == first:
+                    player.money += value  # reward based on ticket value
+                elif color == second:
+                    player.money += 1  # fixed reward for second place
+                else:
+                    player.money -= 1  # penalty for wrong guess
+
+        return (first, second)
 
     def __str__(self):
         game_str = str(self.board)
