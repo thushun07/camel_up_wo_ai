@@ -32,24 +32,22 @@ class Board:
         '''
         #places the camels in whatever order, picks a random color and puts that camel down First
         #randomly chooses a random colored camel and puts that down first
-        # order = []
-        # self.track[0] = [] # ['r', 'b', 'g', 'p', 'y'] yellow would be on top
 
-        # for i in range(5):
-        #     color, val = self.pyramid.shake()
-        #     order.append(color)
-    
-        # self.track[0] += order
 
         self.track[0] = []  # Start with an empty tile
         colors_added = []
 
-        while len(colors_added) < 5:
-            color, val = self.pyramid.shake()
+        camel_colors = list(self.STYLES.keys())  # ['r', 'b', 'g', 'p', 'y']
+        random.shuffle(camel_colors)  #shuffle randomly reorders the camels
+        self.track[0] = camel_colors.copy() #creates a copy of the camel colors so that I can place camels everytime I reorder it
+        #appends it to the first track
 
-            if color != "" and color not in colors_added:
-                self.track[0].append(color)
-                colors_added.append(color)
+        # while len(colors_added)
+        #     color, val = self.pyramid.shake()
+        #
+        #     if color != "" and color not in colors_added:
+        #         self.track[0].append(color)
+        #         colors_added.append(color)
 
     def move_camel(self, die: tuple[str, int]):
         '''Moves the camel of the given color forward by the given number of spaces.
@@ -70,21 +68,23 @@ class Board:
         new_pos = 0
 
         for i in range(0, len(self.track)):
+
             tile = self.track[i]
+
             if color in tile: #while iterating through the different tracks, if there's a camel of that color on that track
                 index = tile.index(color) #find the index where the camel is
                 camel_stack = tile[index:] #camel_stack takes on the entire stack of camels starting from that index??
                 self.track[i] = tile[:index]
                 current_tile = i
-                break
 
-        new_pos = i + steps
+                new_pos = i + steps
 
-        if new_pos >= self.TRACK_LENGTH:
-            new_pos = (self.TRACK_LENGTH - 1)
+                if new_pos >= self.TRACK_LENGTH:
+                    new_pos = (self.TRACK_LENGTH - 1)
 
         for value in camel_stack:
             self.track[new_pos].append(value)
+
 
     def roll_die(self):
         '''Shakes the pyramid and places the rolled die on the next dice tent
@@ -104,6 +104,7 @@ class Board:
             return current_die
 
         return ("", 0)
+
 
     def take_ticket(self, color:str):
         '''Reomves the top ticket available from the ticket tent of the given color.
@@ -138,8 +139,9 @@ class Board:
             Returns:
                 bool - True if all dice have been rolled, False otherwise
         '''
-        if len(self.dice_tents) == 5:
+        if len(self.dice_tents) == len(self.pyramid.DIE_COLORS):
             return True
+
         return False
 
     def get_rankings(self):
@@ -167,8 +169,8 @@ class Board:
         for i in range(len(self.track) - 1, -1, -1):  # From end to start
             tile = self.track[i]
 
-            for camel in reversed(tile):  # top camels first
-                rank_tuple.append(camel)
+            for j in range(len(self.track[i])-1, -1, -1):  # top camels first
+                rank_tuple.append(self.track[i][j])
                 if len(rank_tuple) == 2:
                     return tuple(rank_tuple)
 
@@ -182,12 +184,15 @@ class Board:
             - Empties the dice tents
             - Does not move camels
         '''
+
         self.pyramid.reset_leg() #what the frick is this
         self.ticket_tents = {}
         self.dice_tents = []
 
         for color in self.STYLES:
-            self.ticket_tents[color] = [5, 3, 2, 2]
+                self.ticket_tents[color] = [5, 3, 2, 2]
+
+        pass
 
     def __str__(self):
         board_string = ""

@@ -38,7 +38,7 @@ class Pyramid:
     def reset_leg(self):
         '''Ensures that all dice colors are returned to the pyramid
         '''
-        self.remaining_dice = ["r", "g", "b", "y", "p"]
+        self.remaining_dice = ["r", "b", "g", "y", "p"]
 
 
     def __str__(self):

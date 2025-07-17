@@ -22,8 +22,8 @@ except ModuleNotFoundError:
 class CamelUp:
     def __init__(self, camel_styles:dict[str, str], player_list:list[Player]):
         self.STYLES = camel_styles
-        self.board = None
-        self.players = None
+        self.board = Board(self.STYLES)
+        self.players = player_list
         pass
 
     def get_player_move(self, player:Player):
@@ -59,9 +59,13 @@ class CamelUp:
                 move = self.get_player_move(player)
                 match move:
                     case "r":
-                        pass
+                        self.board.move_camel(self.board.roll_die())
+                        player.update_money(1)
+
                     case "b":
                         pass
+                        player.add_bet(self.board.take_ticket(self.get_player_bet()))
+
                     case "a":
                         print("AI is not implemented yet!")
                         print(self.ai)
@@ -80,18 +84,13 @@ class CamelUp:
         first, second = self.board.get_rankings()  # get the top two camels
 
         for player in self.players:
-
-            new_ticket_list = []
-            for ticket in player.self.bets:
-                color = ticket["color"]
-                value = ticket["value"]
-
-                if color == first:
-                    player.money += value  # reward based on ticket value
-                elif color == second:
-                    player.money += 1  # fixed reward for second place
+            for bet in player.bets:
+                if bet[0] == first:
+                    player.update_money(bet[1])
+                elif bet[0] == second:
+                    player.update_money(1)
                 else:
-                    player.money -= 1  # penalty for wrong guess
+                    player.update_money(-1)
 
         return (first, second)
 
